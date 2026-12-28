@@ -71,3 +71,9 @@ and `SUSPICIOUS_INSTRUCTION`.
 - The free-tier quota varies by model and account; config controls pacing but
   cannot raise a provider quota.
 - Paid-tier estimates use prices in `config.json` and 50 EGP per USD.
+
+## AI assistance
+
+The implementation was developed with assistance from a coding AI for
+boilerplate, diagnostics, and test design. Business-rule decisions, validation
+logic, and generated outputs were reviewed in the repository.

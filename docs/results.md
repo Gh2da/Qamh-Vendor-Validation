@@ -2,8 +2,8 @@
 
 | Registration | Decision | Reasons | Warnings | Matches | Requests | Input tokens | Output tokens | Cost USD |
 |---|---|---|---|---|---:|---:|---:|---:|
-| REG-001 | rejected | CR_INVALID; BANK_NAME_MISMATCH | none | none | 1 | 726 | 322 | 0.00020140 |
-| REG-002 | rejected | BANK_NAME_MISMATCH | none | none | 1 | 630 | 278 | 0.00017420 |
+| REG-001 | approved | none | none | none | 1 | 726 | 322 | 0.00020140 |
+| REG-002 | approved | none | none | none | 1 | 630 | 278 | 0.00017420 |
 | REG-003 | rejected | TAX_ID_INVALID | none | none | 1 | 619 | 280 | 0.00017390 |
 | REG-004 | rejected | DUPLICATE_TAX_ID | none | V-10027 (active) | 1 | 661 | 288 | 0.00018130 |
 | REG-005 | rejected | MISSING_FIELD:bank_name; MISSING_FIELD:iban | none | none | 1 | 597 | 244 | 0.00015730 |
@@ -12,10 +12,10 @@
 | REG-008 | rejected | VENDOR_BLOCKED | none | V-10088 (blocked) | 1 | 661 | 282 | 0.00017890 |
 | REG-009 | approved | none | FREE_EMAIL_DOMAIN | none | 1 | 599 | 270 | 0.00016790 |
 | REG-010 | rejected | OUT_OF_SCOPE_CATEGORY | none | none | 1 | 608 | 265 | 0.00016680 |
-| REG-011 | rejected | CR_INVALID | none | none | 1 | 695 | 310 | 0.00019350 |
+| REG-011 | approved | none | none | none | 1 | 695 | 310 | 0.00019350 |
 | REG-012 | rejected | MISSING_FIELD:governorate; DUPLICATE_IBAN | none | V-10142 (active) | 1 | 635 | 278 | 0.00017470 |
 | REG-013 | approved | none | none | V-10203 (active) | 1 | 743 | 286 | 0.00018870 |
-| REG-014 | approved | none | none | none | 1 | 612 | 268 | 0.00016840 |
+| REG-014 | rejected | DUPLICATE_IN_BATCH | none | REG-001 | 1 | 612 | 268 | 0.00016840 |
 | REG-015 | rejected | MISSING_FIELD:governorate; MOBILE_INVALID; INCONSISTENT_DATA:contact_mobile... | none | none | 1 | 855 | 325 | 0.00021550 |
 | REG-016 | rejected | MISSING_FIELD:governorate; REACTIVATE_EXISTING | none | V-10251 (inactive) | 1 | 612 | 275 | 0.00017120 |
 | REG-017 | rejected | BANK_NAME_MISMATCH | none | none | 1 | 713 | 272 | 0.00018010 |
