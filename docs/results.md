@@ -31,8 +31,11 @@
 - Estimated cost: $0.00592810 USD
 - Estimated cost: 0.296405 EGP
 
-The final log contains 45 model-call records, including extraction and
-function-tool rounds. Cache-hit entries have 0.00 actual cost.
+The original full run used 45 Gemini API requests across 20 registrations, including extraction and function-tool rounds, staying within the 60-request limit.
+
+The latest rerun used cached responses: all 45 log entries are cache hits, so it made 0 new Gemini API requests and incurred 0 additional API cost.
+
+The token counts and estimated cost reported above represent the original full run, not the latest cache replay.
 
 At 40 registrations per month, the paid-tier estimate is $0.01185620 USD
 and 0.59281 EGP, using the prices and exchange rate in `config.json`.
