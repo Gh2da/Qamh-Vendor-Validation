@@ -23,6 +23,11 @@ def source_files() -> list[Path]:
 
 def run_full() -> dict:
     config = load_config()
+    for folder in ("approved", "rejected", "errors"):
+        output_dir = ROOT / "out" / folder
+        output_dir.mkdir(parents=True, exist_ok=True)
+        for old_output in output_dir.glob("*.json"):
+            old_output.unlink()
     approved_tax_ids: dict[str, str] = {}
     summary_rows = []
     total_requests = 0

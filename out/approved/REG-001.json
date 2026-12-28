@@ -1,11 +1,8 @@
 {
   "registration_id": "REG-001",
   "source_file": "REG-001.txt",
-  "decision": "rejected",
-  "reasons": [
-    "CR_INVALID",
-    "BANK_NAME_MISMATCH"
-  ],
+  "decision": "approved",
+  "reasons": [],
   "warnings": [],
   "matches": [],
   "supplier": {
@@ -29,5 +26,5 @@
   },
   "prompt_version": "extract_v2",
   "model": "gemini-3.5-flash-lite",
-  "processed_at": "2026-12-28T18:37:52.189411+00:00"
+  "processed_at": "2026-12-28T18:50:50.040353+00:00"
 }

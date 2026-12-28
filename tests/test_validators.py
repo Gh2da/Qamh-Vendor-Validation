@@ -9,6 +9,8 @@ from src.validators import (
     is_valid_egyptian_iban,
     validate_iban,
     validate_bank_name,
+    normalize_bank_name,
+    normalize_cr_office,
     normalize_mobile,
     validate_mobile,
     validate_email,
@@ -377,6 +379,23 @@ def test_multiple_conflicts():
     ]
 
     print("Multiple conflicts test passed!")
+
+
+def test_cr_office_normalization():
+    assert normalize_cr_office("10th of Ramadan registry office") == "10th of ramadan"
+    assert normalize_cr_office("Cairo Commercial Register Office") == "cairo"
+    assert normalize_cr_office("6th of October Registry") == "6th of october"
+    print("CR office normalization test passed!")
+
+
+def test_bank_name_branch_normalization():
+    assert normalize_bank_name(
+        "Delta Commercial Bank, 10th of Ramadan branch"
+    ) == "delta commercial bank"
+    assert normalize_bank_name(
+        "Nile Capital Bank - Zagazig branch"
+    ) == "nile capital bank"
+    print("Bank name branch normalization test passed!")
 
 
 if __name__ == "__main__":

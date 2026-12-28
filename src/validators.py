@@ -3,6 +3,17 @@ from src.schema import SupplierData
 import re
 
 
+CR_OFFICE_ALIASES = {
+    "10th of ramadan": "10th of ramadan",
+    "10th ramadan": "10th of ramadan",
+    "6th of october": "6th of october",
+    "6th october": "6th of october",
+    "sadat city": "sadat city",
+    "badr city": "badr city",
+    "kafr el sheikh": "kafr el sheikh",
+}
+
+
 def normalize_tax_id(tax_id: str) -> str:
     """Remove spaces and dashes and convert Arabic-Indic digits."""
     arabic_digits = "٠١٢٣٤٥٦٧٨٩"
@@ -88,6 +99,42 @@ VALID_CATEGORIES = {
     "packaging",
 }
 
+
+def normalize_cr_office(value: str | None) -> str:
+    """Normalize a registry office extracted from prose or a portal value."""
+    if not value:
+        return ""
+
+    office = re.sub(
+        r"\b(registry|commercial register|registration|office)\b",
+        " ",
+        value,
+        flags=re.IGNORECASE,
+    )
+    office = re.sub(r"[^\w\s]", " ", office)
+    office = re.sub(r"\s+", " ", office).strip().casefold()
+    return CR_OFFICE_ALIASES.get(office, office)
+
+
+def normalize_bank_name(value: str | None) -> str:
+    """Normalize a bank name while removing branch/location descriptions."""
+    if not value:
+        return ""
+
+    if "," in value:
+        value = value.split(",", 1)[0]
+    if " - " in value:
+        value = value.split(" - ", 1)[0]
+    bank = re.sub(
+        r"\s*,?\s*(?:[-,]\s*)?(?:branch|branche)\b.*$",
+        "",
+        value,
+        flags=re.IGNORECASE,
+    )
+    bank = re.sub(r"\s+", " ", bank).strip().casefold()
+    return bank
+
+
 def validate_required_fields(supplier: SupplierData) -> list[str]:
     """
     Check that every required field has a value.
@@ -140,7 +187,8 @@ def validate_commercial_register(supplier: SupplierData) -> list[str]:
         and 4 <= len(normalized_number) <= 6
     )
 
-    office_is_valid = cr_office.strip().casefold() in {
+    normalized_office = normalize_cr_office(cr_office)
+    office_is_valid = normalized_office in {
         office.casefold() for office in VALID_CR_OFFICES
     }
 
@@ -253,7 +301,7 @@ def validate_bank_name(supplier: SupplierData) -> list[str]:
     if expected_bank is None:
         return ["BANK_NAME_MISMATCH"]
 
-    if supplier.bank_name.strip().casefold() != expected_bank.casefold():
+    if normalize_bank_name(supplier.bank_name) != normalize_bank_name(expected_bank):
         return ["BANK_NAME_MISMATCH"]
 
     return []

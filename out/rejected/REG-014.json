@@ -1,10 +1,17 @@
 {
   "registration_id": "REG-014",
   "source_file": "REG-014.json",
-  "decision": "approved",
-  "reasons": [],
+  "decision": "rejected",
+  "reasons": [
+    "DUPLICATE_IN_BATCH"
+  ],
   "warnings": [],
-  "matches": [],
+  "matches": [
+    {
+      "rule": "R10",
+      "registration_id": "REG-001"
+    }
+  ],
   "supplier": {
     "legal_name": "El-Nour Bakery Ingredients",
     "trade_name": null,
@@ -26,5 +33,5 @@
   },
   "prompt_version": "extract_v2",
   "model": "gemini-3.5-flash-lite",
-  "processed_at": "2026-12-28T18:37:59.325508+00:00"
+  "processed_at": "2026-12-28T18:50:57.972602+00:00"
 }

@@ -1,4 +1,5 @@
 import types
+import uuid
 
 from src.llm_client import LLMClient
 
@@ -43,7 +44,7 @@ def test_retry_succeeds_after_two_failures(monkeypatch):
     response, input_tokens, output_tokens = client.generate(
         "test prompt",
         registration_id="TEST",
-        prompt_version="retry-test-v1",
+        prompt_version=f"retry-test-{uuid.uuid4()}",
         response_schema={"type": "object"},
     )
 
