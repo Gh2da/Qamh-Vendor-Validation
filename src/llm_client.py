@@ -44,6 +44,7 @@ class LLMClient:
         self.attempts = self.config["retry"]["attempts"]
         self.backoffs = self.config["retry"]["backoff_seconds"]
         self._last_call = 0.0
+        self.last_request_count = 0
         self.client = genai.Client()
 
     def _pace(self) -> None:
@@ -106,8 +107,23 @@ class LLMClient:
             cached = json.loads(cache_file.read_text(encoding="utf-8"))
             input_tokens = int(cached.get("input_tokens", 0))
             output_tokens = int(cached.get("output_tokens", 0))
-            self._log(registration_id, step, input_tokens, output_tokens, 0, 1,
-                      "cache_hit", True)
+            cached_calls = cached.get("calls")
+            if cached_calls:
+                for call in cached_calls:
+                    self._log(
+                        registration_id,
+                        step,
+                        int(call.get("input_tokens", 0)),
+                        int(call.get("output_tokens", 0)),
+                        int(call.get("latency_ms", 0)),
+                        int(call.get("attempt", 1)),
+                        "cache_hit",
+                        True,
+                    )
+            else:
+                self._log(registration_id, step, input_tokens, output_tokens, 0, 1,
+                          "cache_hit", True)
+            self.last_request_count = len(cached.get("calls", [1]))
             return cached["response"], input_tokens, output_tokens
 
         self._pace()
@@ -115,6 +131,7 @@ class LLMClient:
         contents: list[Any] = [prompt]
         last_response = None
         input_tokens = output_tokens = 0
+        call_records = []
         for attempt in range(1, self.attempts + 1):
             try:
                 config = types.GenerateContentConfig(
@@ -126,18 +143,25 @@ class LLMClient:
                 last_response = self.client.models.generate_content(
                     model=self.model, contents=contents, config=config)
                 input_tokens, output_tokens = self._usage(last_response)
+                latency = int((time.monotonic() - started) * 1000)
+                self._log(registration_id, step, input_tokens, output_tokens,
+                          latency, attempt, "success", False)
+                call_records.append({
+                    "input_tokens": input_tokens,
+                    "output_tokens": output_tokens,
+                    "latency_ms": latency,
+                    "attempt": attempt,
+                })
                 break
             except Exception as error:
                 code = _status_code(error)
+                latency = int((time.monotonic() - started) * 1000)
+                status = f"error_{code or 'unknown'}"
+                self._log(registration_id, step, 0, 0, latency, attempt,
+                          status, False)
                 if code == 400 or code is not None and code < 500:
-                    latency = int((time.monotonic() - started) * 1000)
-                    self._log(registration_id, step, input_tokens, output_tokens,
-                              latency, attempt, f"error_{code or 'unknown'}", False)
                     raise
                 if attempt >= self.attempts:
-                    latency = int((time.monotonic() - started) * 1000)
-                    self._log(registration_id, step, input_tokens, output_tokens,
-                              latency, attempt, f"error_{code or 'unknown'}", False)
                     raise
                 time.sleep(self.backoffs[min(attempt - 1, len(self.backoffs) - 1)])
                 self._pace()
@@ -165,29 +189,55 @@ class LLMClient:
                 types.Content(role="user", parts=function_parts),
             ]
             self._pace()
-            last_response = self.client.models.generate_content(
-                model=self.model,
-                contents=contents,
-                config=types.GenerateContentConfig(
-                    response_mime_type="application/json" if response_schema else None,
-                    response_json_schema=response_schema,
-                    tools=tools,
-                    http_options=types.HttpOptions(timeout=self.timeout * 1000),
-                ),
-            )
-            call_input, call_output = self._usage(last_response)
-            input_tokens += call_input
-            output_tokens += call_output
+            tool_started = time.monotonic()
+            for tool_attempt in range(1, self.attempts + 1):
+                try:
+                    last_response = self.client.models.generate_content(
+                        model=self.model,
+                        contents=contents,
+                        config=types.GenerateContentConfig(
+                            response_mime_type="application/json" if response_schema else None,
+                            response_json_schema=response_schema,
+                            tools=tools,
+                            http_options=types.HttpOptions(timeout=self.timeout * 1000),
+                        ),
+                    )
+                    call_input, call_output = self._usage(last_response)
+                    input_tokens += call_input
+                    output_tokens += call_output
+                    tool_latency = int((time.monotonic() - tool_started) * 1000)
+                    self._log(registration_id, "tool_round", call_input, call_output,
+                              tool_latency, tool_attempt, "success", False)
+                    call_records.append({
+                        "input_tokens": call_input,
+                        "output_tokens": call_output,
+                        "latency_ms": tool_latency,
+                        "attempt": tool_attempt,
+                    })
+                    break
+                except Exception as error:
+                    code = _status_code(error)
+                    tool_latency = int((time.monotonic() - tool_started) * 1000)
+                    self._log(registration_id, "tool_round", 0, 0, tool_latency,
+                              tool_attempt, f"error_{code or 'unknown'}", False)
+                    if code == 400 or code is not None and code < 500:
+                        raise
+                    if tool_attempt >= self.attempts:
+                        raise
+                    time.sleep(self.backoffs[min(tool_attempt - 1,
+                                                 len(self.backoffs) - 1)])
+                    self._pace()
 
         if not getattr(last_response, "text", None):
             raise ValueError("Gemini returned an empty response.")
         latency = int((time.monotonic() - started) * 1000)
-        self._log(registration_id, step, input_tokens, output_tokens,
-                  latency, 1, "success", False)
+        self.last_request_count = len(call_records)
         cache_file.write_text(json.dumps({
             "response": last_response.text,
             "input_tokens": input_tokens,
             "output_tokens": output_tokens,
+            "request_count": len(call_records),
+            "calls": call_records,
         }), encoding="utf-8")
         return last_response.text, input_tokens, output_tokens
 

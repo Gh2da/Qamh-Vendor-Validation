@@ -58,7 +58,7 @@ def extract_supplier_data(file_path: str, return_usage: bool = False):
         + output_tokens * client.config["prices_per_million"]["output_usd"]
     ) / 1_000_000
     return supplier, {
-        "requests": 1,
+        "requests": client.last_request_count,
         "input_tokens": input_tokens,
         "output_tokens": output_tokens,
         "cost_usd": cost_usd,
