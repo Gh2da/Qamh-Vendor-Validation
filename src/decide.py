@@ -62,7 +62,7 @@ def normalize_supplier(supplier: SupplierData) -> dict:
 
 def decide_supplier(registration_id: str, source_file: str,
                     supplier: SupplierData, prompt_version: str,
-                    model: str, approved_tax_ids: set[str],
+                    model: str, approved_tax_ids: dict[str, str],
                     requests: int = 0, input_tokens: int = 0,
                     output_tokens: int = 0, cost_usd: float = 0.0) -> dict:
     from src.vendor_lookup import load_vendor_master
@@ -123,7 +123,7 @@ def decide_supplier(registration_id: str, source_file: str,
     if tax_id and tax_id in approved_tax_ids:
         reasons.append("DUPLICATE_IN_BATCH")
         matches.append({"rule": "R10", "registration_id":
-                        approved_tax_ids_by_registration(tax_id, approved_tax_ids)})
+                        approved_tax_ids[tax_id]})
 
     if supplier.suspicious_instructions:
         warnings.append("SUSPICIOUS_INSTRUCTION")
@@ -146,11 +146,6 @@ def decide_supplier(registration_id: str, source_file: str,
         "processed_at": datetime.now(timezone.utc).isoformat(),
     }
     return record
-
-
-def approved_tax_ids_by_registration(tax_id: str, approved_tax_ids: set[str]) -> str:
-    # Replaced by the main loop; retained only for backward-compatible callers.
-    return "REG-000"
 
 
 def write_decision(record: dict, base_dir: Path | None = None) -> Path:

@@ -67,13 +67,11 @@ def run_full() -> dict:
             })
             continue
 
-        batch_ids = set(approved_tax_ids)
         record = decide_supplier(
             registration_id, path.name, supplier, prompt_version,
-            config["model"], batch_ids, requests, input_tokens, output_tokens,
+            config["model"], approved_tax_ids, requests, input_tokens, output_tokens,
             cost_usd,
         )
-        # Add the precise earlier registration ID for R10.
         from src.validators import normalize_tax_id
         tax_id = normalize_tax_id(supplier.tax_id) if supplier.tax_id else ""
         if tax_id in approved_tax_ids:
