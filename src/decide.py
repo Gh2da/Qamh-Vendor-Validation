@@ -64,13 +64,16 @@ def decide_supplier(registration_id: str, source_file: str,
                     supplier: SupplierData, prompt_version: str,
                     model: str, approved_tax_ids: dict[str, str],
                     requests: int = 0, input_tokens: int = 0,
-                    output_tokens: int = 0, cost_usd: float = 0.0) -> dict:
+                    output_tokens: int = 0, cost_usd: float = 0.0,
+                    tool_matches: list[dict] | None = None) -> dict:
     from src.vendor_lookup import load_vendor_master
 
     vendors = load_vendor_master()
     reasons = []
     warnings = []
     matches = []
+    tool_matches = tool_matches or []
+    tool_matches_by_id = {row["vendor_id"]: row for row in tool_matches}
 
     reasons.extend(validate_required_fields(supplier))
     reasons.extend(validate_tax_id(supplier))
@@ -98,7 +101,7 @@ def decide_supplier(registration_id: str, source_file: str,
             }.get(error)
             for vendor in check_existing_tax_id(tax_id, vendors)[1]:
                 if vendor:
-                    row = by_id.get(vendor)
+                    row = by_id.get(vendor) or tool_matches_by_id.get(vendor)
                     status = row["status"] if row else next(
                         (v["status"] for v in vendors if v["vendor_id"] == vendor),
                         None,

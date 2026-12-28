@@ -19,3 +19,6 @@ Extraction rules:
 
 For category, use only raw_materials, packaging, or other, based on products.
 Do not validate or approve the supplier.
+
+When tax_id, iban, or legal_name is available, call lookup_vendor once with
+the extracted values before returning the final JSON.

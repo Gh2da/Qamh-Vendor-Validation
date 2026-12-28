@@ -4,7 +4,7 @@
   "decision": "rejected",
   "reasons": [
     "MISSING_FIELD:governorate",
-    "INCONSISTENT_DATA:tax_id: 526-381-904 vs 526-318-904"
+    "INCONSISTENT_DATA:tax_id"
   ],
   "warnings": [],
   "matches": [],
@@ -29,5 +29,5 @@
   },
   "prompt_version": "extract_v2",
   "model": "gemini-3.5-flash-lite",
-  "processed_at": "2026-12-28T19:24:01.161692+00:00"
+  "processed_at": "2026-12-28T19:43:07.867845+00:00"
 }

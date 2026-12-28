@@ -78,8 +78,9 @@ class LLMClient:
 
     def _log(self, registration_id: str, step: str, input_tokens: int,
              output_tokens: int, latency_ms: int, attempt: int, status: str,
-             cache_hit: bool) -> float:
-        cost = self._cost(input_tokens, output_tokens)
+             cache_hit: bool, cost_override: float | None = None) -> float:
+        cost = (self._cost(input_tokens, output_tokens)
+                if cost_override is None else cost_override)
         row = {
             "time": datetime.now(timezone.utc).isoformat(),
             "registration_id": registration_id,
@@ -124,10 +125,11 @@ class LLMClient:
                         int(call.get("attempt", 1)),
                         "cache_hit",
                         True,
+                        0.0,
                     )
             else:
                 self._log(registration_id, step, input_tokens, output_tokens, 0, 1,
-                          "cache_hit", True)
+                          "cache_hit", True, 0.0)
             self.last_request_count = len(cached.get("calls", [1]))
             return cached["response"], input_tokens, output_tokens
 

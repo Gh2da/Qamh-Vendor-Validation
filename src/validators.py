@@ -368,7 +368,9 @@ def validate_conflicts(supplier: SupplierData) -> list[str]:
     if not supplier.conflicts:
         return []
 
-    return [
-        f"INCONSISTENT_DATA: {conflict}"
-        for conflict in supplier.conflicts
-    ]
+    reasons = []
+    for conflict in supplier.conflicts:
+        field = str(conflict).split(":", 1)[0].strip()
+        field = re.sub(r"\s+", "_", field).casefold()
+        reasons.append(f"INCONSISTENT_DATA:{field or 'unknown'}")
+    return list(dict.fromkeys(reasons))

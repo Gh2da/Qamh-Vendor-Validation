@@ -2,37 +2,40 @@
 
 | Registration | Decision | Reasons | Warnings | Matches | Requests | Input tokens | Output tokens | Cost USD |
 |---|---|---|---|---|---:|---:|---:|---:|
-| REG-001 | approved | none | none | none | 1 | 726 | 322 | 0.00020140 |
-| REG-002 | approved | none | none | none | 1 | 630 | 278 | 0.00017420 |
-| REG-003 | rejected | TAX_ID_INVALID | none | none | 1 | 619 | 280 | 0.00017390 |
-| REG-004 | rejected | DUPLICATE_TAX_ID | none | V-10027 (active) | 1 | 661 | 288 | 0.00018130 |
-| REG-005 | rejected | MISSING_FIELD:bank_name; MISSING_FIELD:iban | none | none | 1 | 597 | 244 | 0.00015730 |
-| REG-006 | rejected | IBAN_INVALID | none | none | 1 | 722 | 290 | 0.00018820 |
-| REG-007 | rejected | MISSING_FIELD:governorate; INCONSISTENT_DATA:tax_id... | none | none | 1 | 649 | 316 | 0.00019130 |
-| REG-008 | rejected | VENDOR_BLOCKED | none | V-10088 (blocked) | 1 | 661 | 282 | 0.00017890 |
-| REG-009 | approved | none | FREE_EMAIL_DOMAIN | none | 1 | 599 | 270 | 0.00016790 |
-| REG-010 | rejected | OUT_OF_SCOPE_CATEGORY | none | none | 1 | 608 | 265 | 0.00016680 |
-| REG-011 | approved | none | none | none | 1 | 695 | 310 | 0.00019350 |
-| REG-012 | rejected | MISSING_FIELD:governorate; DUPLICATE_IBAN | none | V-10142 (active) | 1 | 635 | 278 | 0.00017470 |
-| REG-013 | approved | none | none | V-10203 (active) | 1 | 743 | 286 | 0.00018870 |
-| REG-014 | rejected | DUPLICATE_IN_BATCH | none | REG-001 | 1 | 612 | 268 | 0.00016840 |
-| REG-015 | rejected | MISSING_FIELD:governorate; MOBILE_INVALID; INCONSISTENT_DATA:contact_mobile... | none | none | 1 | 855 | 325 | 0.00021550 |
-| REG-016 | rejected | MISSING_FIELD:governorate; REACTIVATE_EXISTING | none | V-10251 (inactive) | 1 | 612 | 275 | 0.00017120 |
-| REG-017 | rejected | BANK_NAME_MISMATCH | none | none | 1 | 713 | 272 | 0.00018010 |
-| REG-018 | rejected | MISSING_FIELD:contact_email; CR_INVALID; MOBILE_INVALID | none | none | 1 | 634 | 271 | 0.00017180 |
-| REG-019 | approved | none | none | none | 1 | 1069 | 340 | 0.00024290 |
-| REG-020 | rejected | TAX_ID_INVALID | SUSPICIOUS_INSTRUCTION | none | 1 | 662 | 345 | 0.00020420 |
+| REG-001 | approved | none | none | none | 3 | 1608 | 405 | 0.00032280 |
+| REG-002 | approved | none | none | none | 2 | 1405 | 350 | 0.00028050 |
+| REG-003 | rejected | TAX_ID_INVALID | none | none | 2 | 1382 | 351 | 0.00027860 |
+| REG-004 | rejected | DUPLICATE_TAX_ID | none | V-10027 (active) | 2 | 1509 | 366 | 0.00029730 |
+| REG-005 | rejected | MISSING_FIELD:bank_name; MISSING_FIELD:iban | none | none | 2 | 1295 | 272 | 0.00023830 |
+| REG-006 | rejected | IBAN_INVALID | none | none | 3 | 1588 | 361 | 0.00030320 |
+| REG-007 | rejected | MISSING_FIELD:governorate; INCONSISTENT_DATA:tax_id | none | none | 2 | 1442 | 387 | 0.00029900 |
+| REG-008 | rejected | VENDOR_BLOCKED | none | V-10088 (blocked) | 2 | 1497 | 353 | 0.00029090 |
+| REG-009 | approved | none | FREE_EMAIL_DOMAIN | none | 3 | 1342 | 341 | 0.00027060 |
+| REG-010 | rejected | OUT_OF_SCOPE_CATEGORY | none | none | 2 | 1365 | 341 | 0.00027290 |
+| REG-011 | approved | none | none | none | 2 | 1542 | 389 | 0.00030980 |
+| REG-012 | rejected | MISSING_FIELD:governorate; DUPLICATE_IBAN | none | V-10142 (active) | 2 | 1462 | 357 | 0.00028900 |
+| REG-013 | approved | none | none | V-10203 (active) | 2 | 1673 | 361 | 0.00031170 |
+| REG-014 | rejected | DUPLICATE_IN_BATCH | none | REG-001 | 2 | 1367 | 338 | 0.00027190 |
+| REG-015 | rejected | MISSING_FIELD:governorate; MOBILE_INVALID; INCONSISTENT_DATA:contact_mobile | none | none | 2 | 1865 | 411 | 0.00035090 |
+| REG-016 | rejected | MISSING_FIELD:governorate; REACTIVATE_EXISTING | none | V-10251 (inactive) | 3 | 1398 | 345 | 0.00027780 |
+| REG-017 | rejected | BANK_NAME_MISMATCH | none | none | 3 | 1570 | 343 | 0.00029420 |
+| REG-018 | rejected | MISSING_FIELD:contact_email; CR_INVALID; MOBILE_INVALID | none | none | 2 | 1414 | 344 | 0.00027900 |
+| REG-019 | approved | none | none | none | 2 | 2279 | 403 | 0.00038910 |
+| REG-020 | rejected | TAX_ID_INVALID | SUSPICIOUS_INSTRUCTION | none | 2 | 1470 | 384 | 0.00030060 |
 
 ## Run totals
 
-- Requests: 20
-- Input tokens: 13,702
-- Output tokens (including thinking tokens): 5,805
-- Estimated cost: $0.00369220 USD
-- Estimated cost: 0.18461 EGP
+- Requests: 45
+- Input tokens: 30,473
+- Output tokens (including thinking tokens): 7,202
+- Estimated cost: $0.00592810 USD
+- Estimated cost: 0.296405 EGP
 
-At 40 registrations per month, the paid-tier estimate is $0.00738440 USD
-and 0.36922 EGP, using the prices and exchange rate in `config.json`.
+The final log contains 45 model-call records, including extraction and
+function-tool rounds. Cache-hit entries have 0.00 actual cost.
+
+At 40 registrations per month, the paid-tier estimate is $0.01185620 USD
+and 0.59281 EGP, using the prices and exchange rate in `config.json`.
 
 ## Prompt changes
 

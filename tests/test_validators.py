@@ -359,7 +359,7 @@ def test_single_conflict():
     )
 
     assert validate_conflicts(supplier) == [
-        "INCONSISTENT_DATA: tax_id: 123456789 vs 987654321"
+        "INCONSISTENT_DATA:tax_id"
     ]
 
     print("Single conflict test passed!")
@@ -374,8 +374,8 @@ def test_multiple_conflicts():
     )
 
     assert validate_conflicts(supplier) == [
-        "INCONSISTENT_DATA: tax_id: 123456789 vs 987654321",
-        "INCONSISTENT_DATA: bank_name: Bank A vs Bank B"
+        "INCONSISTENT_DATA:tax_id",
+        "INCONSISTENT_DATA:bank_name"
     ]
 
     print("Multiple conflicts test passed!")

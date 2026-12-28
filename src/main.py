@@ -9,6 +9,7 @@ from src.decide import decide_supplier, write_decision
 from src.llm_client import load_config
 from src.lookup_tool import LOOKUP_TOOL_DECLARATION, lookup_vendor
 from src.schema import SupplierData
+from src.validators import normalize_iban, normalize_tax_id
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -23,6 +24,9 @@ def source_files() -> list[Path]:
 
 def run_full() -> dict:
     config = load_config()
+    LOG_PATH = ROOT / "logs" / "llm_calls.jsonl"
+    LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
+    LOG_PATH.write_text("", encoding="utf-8")
     for folder in ("approved", "rejected", "errors"):
         output_dir = ROOT / "out" / folder
         output_dir.mkdir(parents=True, exist_ok=True)
@@ -71,8 +75,14 @@ def run_full() -> dict:
             registration_id, path.name, supplier, prompt_version,
             config["model"], approved_tax_ids, requests, input_tokens, output_tokens,
             cost_usd,
+            lookup_vendor(
+                tax_id=normalize_tax_id(supplier.tax_id)
+                if supplier.tax_id else None,
+                iban=normalize_iban(supplier.iban)
+                if supplier.iban else None,
+                name=supplier.legal_name,
+            ),
         )
-        from src.validators import normalize_tax_id
         tax_id = normalize_tax_id(supplier.tax_id) if supplier.tax_id else ""
         if tax_id in approved_tax_ids:
             for match in record["matches"]:
