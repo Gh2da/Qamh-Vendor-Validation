@@ -1,5 +1,6 @@
 import types
 import uuid
+import json
 
 from src.llm_client import LLMClient
 
@@ -125,3 +126,64 @@ def test_400_is_not_retried(monkeypatch):
         pass
 
     assert fake_models.calls == 1
+
+
+def test_cache_preserves_tool_call_step_and_metadata(tmp_path, monkeypatch):
+    config = {
+        "model": "test-model",
+        "timeout_seconds": 1,
+        "requests_per_minute": 1000,
+        "retry": {"attempts": 4, "backoff_seconds": [0, 0, 0]},
+        "prices_per_million": {"input_usd": 0.1, "output_usd": 0.4},
+        "egp_per_usd": 50,
+    }
+    client = LLMClient(config)
+    monkeypatch.setattr("src.llm_client.LOG_PATH", tmp_path / "llm_calls.jsonl")
+    monkeypatch.setattr("src.llm_client.CACHE_DIR", tmp_path / "cache")
+    client.CACHE_DIR = tmp_path / "cache"
+
+    cache_dir = tmp_path / "cache"
+    cache_dir.mkdir()
+    prompt = f"tool-cache-{uuid.uuid4()}"
+    cache_file = cache_dir / f"{client._cache_key(prompt, 'extract_v2')}.json"
+    cache_file.write_text(json.dumps({
+        "response": '{"ok": true}',
+        "input_tokens": 100,
+        "output_tokens": 20,
+        "request_count": 2,
+        "calls": [
+            {"step": "extract", "input_tokens": 80, "output_tokens": 10,
+             "latency_ms": 100, "attempt": 1},
+            {"step": "tool_execution", "tool_name": "lookup_vendor",
+             "tool_args": {"tax_id": "123456789"},
+             "tool_result_count": 1},
+            {"step": "tool_round", "input_tokens": 20, "output_tokens": 10,
+             "latency_ms": 100, "attempt": 1},
+        ],
+        "tool_calls": [{
+            "tool_name": "lookup_vendor",
+            "arguments": {"tax_id": "123456789"},
+            "result_count": 1,
+            "results": [{"vendor_id": "V-1"}],
+        }],
+    }), encoding="utf-8")
+
+    response, input_tokens, output_tokens = client.generate(
+        prompt,
+        registration_id="REG-TEST",
+        prompt_version="extract_v2",
+    )
+
+    assert response == '{"ok": true}'
+    assert client.last_request_count == 2
+    assert client.last_tool_calls[0]["tool_name"] == "lookup_vendor"
+    rows = [
+        json.loads(line)
+        for line in (tmp_path / "llm_calls.jsonl").read_text(
+            encoding="utf-8").splitlines()
+    ]
+    tool_rows = [row for row in rows if row["step"] == "tool_execution"]
+    assert len(tool_rows) == 1
+    assert tool_rows[0]["tool_name"] == "lookup_vendor"
+    assert tool_rows[0]["tool_args"] == {"tax_id": "123456789"}
+    assert tool_rows[0]["tool_result_count"] == 1

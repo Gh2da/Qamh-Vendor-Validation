@@ -3,7 +3,6 @@
   "source_file": "REG-016.txt",
   "decision": "rejected",
   "reasons": [
-    "MISSING_FIELD:governorate",
     "REACTIVATE_EXISTING"
   ],
   "warnings": [],
@@ -24,7 +23,7 @@
     "products": "refined iodized salt, food-grade salt for bakeries (25 kg and 50 kg bags)",
     "street_address": "Ataka Industrial Zone",
     "city": "Suez",
-    "governorate": null,
+    "governorate": "Suez",
     "contact_name": "Mostafa Ibrahim",
     "contact_role": "Commercial Manager",
     "contact_mobile": "+201271506638",
@@ -35,5 +34,5 @@
   },
   "prompt_version": "extract_v2",
   "model": "gemini-3.5-flash-lite",
-  "processed_at": "2026-12-28T19:43:12.942732+00:00"
+  "processed_at": "2026-12-28T20:39:06.779236+00:00"
 }

@@ -75,11 +75,13 @@ def run_full() -> dict:
             registration_id, path.name, supplier, prompt_version,
             config["model"], approved_tax_ids, requests, input_tokens, output_tokens,
             cost_usd,
-            lookup_vendor(
-                tax_id=normalize_tax_id(supplier.tax_id)
-                if supplier.tax_id else None,
-                iban=normalize_iban(supplier.iban)
-                if supplier.iban else None,
+            [
+                result
+                for event in usage.get("tool_calls", [])
+                for result in event.get("results", [])
+            ] or lookup_vendor(
+                tax_id=normalize_tax_id(supplier.tax_id) if supplier.tax_id else None,
+                iban=normalize_iban(supplier.iban) if supplier.iban else None,
                 name=supplier.legal_name,
             ),
         )

@@ -62,4 +62,5 @@ def extract_supplier_data(file_path: str, return_usage: bool = False):
         "input_tokens": input_tokens,
         "output_tokens": output_tokens,
         "cost_usd": cost_usd,
+        "tool_calls": client.last_tool_calls,
     }, PROMPT_VERSION
