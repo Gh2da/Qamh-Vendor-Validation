@@ -34,6 +34,10 @@ def _status_code(error: Exception) -> int | None:
     return getattr(response, "status_code", None)
 
 
+def _is_retryable_status(code: int | None) -> bool:
+    return code == 429 or code is not None and code >= 500
+
+
 class LLMClient:
     def __init__(self, config: dict | None = None):
         load_dotenv()
@@ -52,6 +56,7 @@ class LLMClient:
         wait = interval - (time.monotonic() - self._last_call)
         if wait > 0:
             time.sleep(wait)
+        self._last_call = time.monotonic()
 
     def _cache_key(self, content: str, prompt_version: str) -> str:
         payload = f"{prompt_version}\0{content}".encode("utf-8")
@@ -159,7 +164,15 @@ class LLMClient:
                 status = f"error_{code or 'unknown'}"
                 self._log(registration_id, step, 0, 0, latency, attempt,
                           status, False)
-                if code == 400 or code is not None and code < 500:
+                call_records.append({
+                    "input_tokens": 0,
+                    "output_tokens": 0,
+                    "latency_ms": latency,
+                    "attempt": attempt,
+                    "status": status,
+                })
+                self._last_call = time.monotonic()
+                if code is not None and not _is_retryable_status(code):
                     raise
                 if attempt >= self.attempts:
                     raise
@@ -218,9 +231,18 @@ class LLMClient:
                 except Exception as error:
                     code = _status_code(error)
                     tool_latency = int((time.monotonic() - tool_started) * 1000)
+                    status = f"error_{code or 'unknown'}"
                     self._log(registration_id, "tool_round", 0, 0, tool_latency,
-                              tool_attempt, f"error_{code or 'unknown'}", False)
-                    if code == 400 or code is not None and code < 500:
+                              tool_attempt, status, False)
+                    call_records.append({
+                        "input_tokens": 0,
+                        "output_tokens": 0,
+                        "latency_ms": tool_latency,
+                        "attempt": tool_attempt,
+                        "status": status,
+                    })
+                    self._last_call = time.monotonic()
+                    if code is not None and not _is_retryable_status(code):
                         raise
                     if tool_attempt >= self.attempts:
                         raise
