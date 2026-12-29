@@ -7,9 +7,9 @@
     "backoff_seconds": [2, 4, 8]
   },
   "prices_per_million": {
-    "input_usd": 0.10,
-    "output_usd": 0.40
+    "input_usd": 0.30,
+    "output_usd": 2.50
   },
   "egp_per_usd": 50.0,
-  "prices_read_date": "2026-12-28"
+  "prices_read_date": "2026-12-29"
 }

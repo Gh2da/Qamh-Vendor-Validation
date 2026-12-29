@@ -58,9 +58,14 @@ def test_retry_succeeds_after_two_failures(monkeypatch):
         "prices_per_million": {"input_usd": 0.1, "output_usd": 0.4},
         "egp_per_usd": 50,
     }
-    client = LLMClient(config)
     fake_models = FakeModels()
-    client.client = types.SimpleNamespace(models=fake_models)
+
+    monkeypatch.setattr(
+        "src.llm_client.genai.Client",
+        lambda: types.SimpleNamespace(models=fake_models)
+    )
+
+    client = LLMClient(config)
 
     response, input_tokens, output_tokens = client.generate(
         "test prompt",
@@ -85,9 +90,14 @@ def test_429_is_retried(monkeypatch):
         "prices_per_million": {"input_usd": 0.1, "output_usd": 0.4},
         "egp_per_usd": 50,
     }
-    client = LLMClient(config)
     fake_models = StatusSequenceModels([429, 429, None])
-    client.client = types.SimpleNamespace(models=fake_models)
+
+    monkeypatch.setattr(
+        "src.llm_client.genai.Client",
+        lambda: types.SimpleNamespace(models=fake_models)
+    )
+
+    client = LLMClient(config)
 
     client.generate(
         "test prompt",
@@ -110,9 +120,14 @@ def test_400_is_not_retried(monkeypatch):
         "prices_per_million": {"input_usd": 0.1, "output_usd": 0.4},
         "egp_per_usd": 50,
     }
-    client = LLMClient(config)
     fake_models = StatusSequenceModels([400])
-    client.client = types.SimpleNamespace(models=fake_models)
+
+    monkeypatch.setattr(
+        "src.llm_client.genai.Client",
+        lambda: types.SimpleNamespace(models=fake_models)
+    )
+
+    client = LLMClient(config)
 
     try:
         client.generate(
@@ -137,7 +152,13 @@ def test_cache_preserves_tool_call_step_and_metadata(tmp_path, monkeypatch):
         "prices_per_million": {"input_usd": 0.1, "output_usd": 0.4},
         "egp_per_usd": 50,
     }
+    monkeypatch.setattr(
+        "src.llm_client.genai.Client",
+        lambda: types.SimpleNamespace(models=None)
+    )
+
     client = LLMClient(config)
+
     monkeypatch.setattr("src.llm_client.LOG_PATH", tmp_path / "llm_calls.jsonl")
     monkeypatch.setattr("src.llm_client.CACHE_DIR", tmp_path / "cache")
     client.CACHE_DIR = tmp_path / "cache"
