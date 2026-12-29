@@ -1,6 +1,6 @@
 # Qamh Vendor Validation
 
-**Sprint 1 Project – Sprints × Microsoft Program**
+**Sprint 1 Project – Train to Hire x Sprints - Agentic AI Development**
 
 An end-to-end supplier registration validation service for Qamh Foods. It uses
 Gemini structured output for extraction and deterministic Python code for
